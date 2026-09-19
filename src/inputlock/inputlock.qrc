@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/inputlock">
+        <file>input-lock.png</file>
+    </qresource>
+</RCC>
