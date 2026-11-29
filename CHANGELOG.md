@@ -13,6 +13,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 - Kommandozeile: `veyon-cli inputlock license`, `license request [datei]`, `license install <datei>`.
 - Lizenzmodul identisch mit KeepAnEyeOnIT und PrinterControl (`KeepAnEyeOnItLicense.*`). Builds ohne öffentlichen
   Schlüssel in `KeepAnEyeOnItLicenseKeys.h` begrenzen nichts.
+- Lizenzschlüssel `k1` ist eingetragen, die Prüfung ist aktiv: Lehrer-PCs ohne Lizenz sperren höchstens 5 Geräte gleichzeitig.
 
 ### Geändert
 - Windows-Build: zusätzlich `libqca-qt6.dll` (aus Veyon) und `iphlpapi`.
