@@ -78,7 +78,7 @@ CXXFLAGS=(
 	-isystem "$QTINC/QtNetwork" -isystem "$QCAINC"
 )
 rm -f "$WORK/obj/"*.o
-for f in "$SRC/InputLockFeaturePlugin.cpp" "$SRC/InputLockWidget.cpp" \
+for f in "$SRC/InputLockFeaturePlugin.cpp" "$SRC/InputLockWidget.cpp" "$SRC/KeepAnEyeOnItLicense.cpp" \
          "$WORK/gen/moc_InputLockFeaturePlugin.cpp" "$WORK/gen/moc_InputLockWidget.cpp" "$WORK/gen/qrc_inputlock.cpp"; do
 	"$CXX" "${CXXFLAGS[@]}" -c "$f" -o "$WORK/obj/$(basename "${f%.cpp}").o"
 done
@@ -91,7 +91,7 @@ done
 
 # 6) linken (C++-Laufzeit statisch, ASLR/DEP aktiv)
 "$CXX" -shared -o "$WORK/inputlock.dll" "$WORK/obj/"*.o \
-	-L"$WORK/lib" -lveyon-core -lQt6Widgets -lQt6Gui -lQt6Core \
+	-L"$WORK/lib" -lveyon-core -llibqca-qt6 -lQt6Widgets -lQt6Gui -lQt6Core -liphlpapi \
 	-fstack-protector-strong -static-libgcc -static-libstdc++ \
 	-Wl,-Bstatic -lssp -lwinpthread -Wl,-Bdynamic \
 	-Wl,--no-undefined -Wl,--dynamicbase -Wl,--nxcompat -Wl,--high-entropy-va

@@ -48,6 +48,24 @@ Einen Installer gibt es bewusst nicht.
   `veyon-cli feature start <host> InputLock` bzw. `veyon-cli feature stop <host> InputLock`
   (unter Windows `veyon-wcli`).
 
+## Lizenz für den Lehrer-PC
+
+Ab dieser Version gibt es eine **Jahreslizenz pro Lehrer-PC**. Sie legt fest, auf wie vielen Geräten gleichzeitig Eingaben gesperrt sein dürfen. **Ohne Lizenz sind es 5 Geräte.**
+
+* Wählt die Lehrkraft mehr Geräte aus, als die Lizenz erlaubt, kommen die ersten in Namensreihenfolge dran. Bereits gesperrte Geräte zählen mit. Veyon Master zeigt dazu einen Hinweis.
+* **Freigeben geht immer**, auch ohne Lizenz. Gesperrte Geräte bleiben gesperrt, wenn die Lizenz abläuft.
+* Die Lizenz gehört nur auf die **Lehrer-PCs**, die Schülerrechner prüfen nichts. Sie gilt für den Rechner, dessen fest eingebauter Netzwerkadapter (LAN oder WLAN) in der Lizenz steht. USB-, Docking- und VPN-Adapter zählen nicht.
+* Anfrage erzeugen und an kontakt@keepaneyeonit.de senden:
+  `veyon-cli inputlock license request <datei>` (unter Windows `veyon-wcli`)
+* Lizenz installieren (als Administrator bzw. root):
+  `veyon-cli inputlock license install <datei.lic>`
+  Die Datei landet in `%ProgramData%\Veyon\Lizenzen\` bzw. `/etc/veyon/lizenzen/`.
+* Status anzeigen: `veyon-cli inputlock license`
+* Eine Lizenz kann mehrere Add-ons enthalten (`inputlock`, `printercontrol`, `inputlock`, `keepaneyeonit`). Dieselbe Datei gilt dann für alle.
+* Bei `veyon-cli feature start` gilt die Grenze je Aufruf.
+
+Die Lizenzprüfung regelt die Nutzung der ausgelieferten Builds im Rahmen des Vertrags mit der Schule. Die Rechte aus der GPL bleiben unberührt.
+
 ## Wie funktioniert das?
 
 Das Plugin nutzt dieselben Plattformfunktionen von Veyon wie die eingebaute Bildschirmsperre, lässt aber das Vollbildfenster weg:

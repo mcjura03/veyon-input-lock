@@ -16,15 +16,20 @@ import sys
 PREFIX = "x86_64-w64-mingw32-"
 
 OWN_OR_RUNTIME = re.compile(
-    r"InputLock|__cxxabiv1|^operator (new|delete)|^__cxa_|^__stack_chk|^__chk_fail|"
-    r"^(atexit|strcmp|strlen|memcpy|memset|memmove)$"
+    r"InputLock|KeepAnEyeOnItLicense|^std::|__cxxabiv1|^operator (new|delete)|^__cxa_|^__stack_chk|^__chk_fail|"
+    r"^(atexit|strcmp|strlen|memcpy|memset|memmove)$|^(GetIfTable2|FreeMibTable)$"
 )
-VEYON = ("VeyonCore", "FeatureWorkerManager", "ComputerControlInterface")
-WIDGETS = ("QWidget",)
+VEYON = ("VeyonCore", "FeatureWorkerManager", "ComputerControlInterface", "CommandLineIO", "CommandLinePluginInterface")
+QCA = ("QCA::",)
+WIDGETS = ("QWidget", "QMessageBox", "QDialog")
 GUI = ("QFontMetrics", "QKeySequence", "QGuiApplication", "QFont", "QColor", "QCursor", "QPainter", "QScreen")
 CORE = ("QArrayData", "QByteArray", "QMetaObject", "QTextStream", "QtSharedPointer", "QCoreApplication",
         "QUuid", "QDebug", "QTimer", "QObject", "QString", "QVariant", "QMessageLogger",
-        "qt_version_tag", "qRegisterResourceData", "qUnregisterResourceData")
+        "qt_version_tag", "qRegisterResourceData", "qUnregisterResourceData",
+        # Lizenzmodul (KeepAnEyeOnItLicense) und veyon-cli-Modul
+        "QCalendar", "QChar", "QDataStream", "QDate", "QDir", "QElapsedTimer", "QFile", "QFileInfo", "QIODevice",
+        "QJsonArray", "QJsonDocument", "QJsonObject", "QJsonValue", "QJsonValueConstRef", "QMetaType", "QSettings",
+        "QSysInfo", "QtPrivate", "operator<<", "operator>>", "qEnvironmentVariable", "qt_QMetaEnum_debugOperator")
 
 
 def demangle(symbol: str) -> str:
@@ -37,7 +42,7 @@ def main() -> int:
     nm = subprocess.run([PREFIX + "nm", "-u", *objects], capture_output=True, text=True, check=True).stdout
     symbols = sorted({line.split()[-1] for line in nm.splitlines() if line.strip() and not line.endswith(":")})
 
-    defs = {"Qt6Core": set(), "Qt6Gui": set(), "Qt6Widgets": set(), "veyon-core": set()}
+    defs = {"Qt6Core": set(), "Qt6Gui": set(), "Qt6Widgets": set(), "veyon-core": set(), "libqca-qt6": set()}
     unknown = []
     for sym in symbols:
         raw = sym[len("__imp_"):] if sym.startswith("__imp_") else sym
@@ -46,6 +51,8 @@ def main() -> int:
             continue
         if name.startswith(VEYON):
             defs["veyon-core"].add(raw)
+        elif name.startswith(QCA):
+            defs["libqca-qt6"].add(raw)
         elif name.startswith(WIDGETS):
             defs["Qt6Widgets"].add(raw)
         elif name.startswith(GUI):
