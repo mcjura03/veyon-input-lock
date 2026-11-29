@@ -22,15 +22,19 @@
 
 #pragma once
 
+#include <QElapsedTimer>
+
+#include "CommandLinePluginInterface.h"
 #include "FeatureProviderInterface.h"
+#include "KeepAnEyeOnItLicense.h"
 
 class InputLockWidget;
 
-class InputLockFeaturePlugin : public QObject, FeatureProviderInterface, PluginInterface
+class InputLockFeaturePlugin : public QObject, CommandLinePluginInterface, FeatureProviderInterface, PluginInterface
 {
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.InputLock")
-	Q_INTERFACES(PluginInterface FeatureProviderInterface)
+	Q_INTERFACES(PluginInterface CommandLinePluginInterface FeatureProviderInterface)
 public:
 	explicit InputLockFeaturePlugin(QObject* parent = nullptr);
 	~InputLockFeaturePlugin() override;
@@ -42,7 +46,7 @@ public:
 
 	QVersionNumber version() const override
 	{
-		return QVersionNumber(1, 1);
+		return QVersionNumber(1, 2);
 	}
 
 	QString name() const override
@@ -65,10 +69,34 @@ public:
 		return QStringLiteral("Julian Rahn");
 	}
 
+	// CommandLinePluginInterface: veyon-cli inputlock license [request [datei] | install <datei>]
+	QString commandLineModuleName() const override
+	{
+		return QStringLiteral("inputlock");
+	}
+
+	QString commandLineModuleHelp() const override
+	{
+		return tr("Lizenz von „Eingaben sperren“ auf diesem Lehrer-PC");
+	}
+
+	QStringList commands() const override
+	{
+		return { QStringLiteral("license") };
+	}
+
+	QString commandHelp(const QString& command) const override
+	{
+		return command == QStringLiteral("license") ? KeepAnEyeOnItLicense::commandLineHelp() : QString();
+	}
+
 	const FeatureList& featureList() const override
 	{
 		return m_features;
 	}
+
+	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
+					  const ComputerControlInterfaceList& computerControlInterfaces) override;
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						const ComputerControlInterfaceList& computerControlInterfaces) override;
@@ -79,7 +107,19 @@ public:
 
 	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
 
+public Q_SLOTS:
+	CommandLinePluginInterface::RunResult handle_license(const QStringList& arguments);
+
 private:
+	/**
+	 * Lizenz: nur so viele Geräte gleichzeitig sperren, wie die Lizenz dieses Lehrer-PCs erlaubt
+	 * (ohne Lizenz KeepAnEyeOnItLicense::FreeSeats). Schon gesperrte Geräte bleiben in der Liste,
+	 * die übrigen kommen in Namensreihenfolge dazu. allComputers: alle Geräte des Masters, um
+	 * gesperrte Geräte außerhalb der Auswahl mitzuzählen.
+	 */
+	ComputerControlInterfaceList licensedTargets(const ComputerControlInterfaceList& targets,
+												 const ComputerControlInterfaceList& allComputers,
+												 ComputerControlInterfaceList* refused);
 	enum class FeatureCommand
 	{
 		StartLock,
@@ -90,5 +130,8 @@ private:
 	const FeatureList m_features;
 
 	InputLockWidget* m_lockWidget{nullptr};
+
+	KeepAnEyeOnItLicense::Store m_license{KeepAnEyeOnItLicense::inputLockProduct()};
+	QElapsedTimer m_lastLicenseNotice;
 
 };

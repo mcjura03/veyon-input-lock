@@ -94,6 +94,18 @@ veyon-cli feature list | grep InputLock        # Linux
 In der Liste muss `InputLock` („Eingaben sperren“) stehen.
 In Veyon Master erscheint dann der Button **„Eingaben sperren“**.
 
+### Lizenz (nur Lehrer-PCs)
+
+Ohne Lizenz lassen sich 5 Geräte gleichzeitig sperren. Für mehr:
+
+```bash
+veyon-cli inputlock license request lizenzanfrage.json    # Anfrage an kontakt@keepaneyeonit.de senden
+sudo veyon-cli inputlock license install R204-LEHRER.lic  # Windows: veyon-wcli als Administrator
+veyon-cli inputlock license                               # Status
+```
+
+Die Lizenzdatei kann auch von Hand oder per Softwareverteilung nach `%ProgramData%\Veyon\Lizenzen\` bzw. `/etc/veyon/lizenzen/` kopiert werden. Veyon Master liest den Ordner einmal pro Minute neu ein.
+
 ## 5. Fehlersuche
 
 | Problem | Lösung |

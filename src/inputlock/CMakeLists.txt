@@ -14,7 +14,12 @@ build_veyon_plugin(inputlock
 	SOURCES
 	InputLockFeaturePlugin.cpp InputLockFeaturePlugin.h
 	InputLockWidget.cpp InputLockWidget.h
+	KeepAnEyeOnItLicense.cpp KeepAnEyeOnItLicense.h KeepAnEyeOnItLicenseKeys.h
 	inputlock.qrc)
+
+if(VEYON_BUILD_WINDOWS)
+	target_link_libraries(inputlock PRIVATE -liphlpapi)
+endif()
 
 if(INPUTLOCK_SHOW_INDICATOR)
 	target_compile_definitions(inputlock PRIVATE INPUTLOCK_SHOW_INDICATOR)
