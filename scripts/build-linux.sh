@@ -8,14 +8,17 @@
 #   veyon/.ci/linux.ubuntu.24.04/Dockerfile  (Qt6, QCA, X11, OpenSSL, ...)
 #
 # Aufruf:  scripts/build-linux.sh [VEYON_TAG]      (Standard: v4.11.3)
-# Ergebnis: dist/linux/inputlock.so
+# Ergebnis: dist/<VEYON_TAG>/linux/inputlock.so
+#
+# Ab Veyon 4.11.5 lädt Veyon nur Plugins, die für genau dieselbe Version (major.minor.patch) gebaut
+# wurden. Für jede Veyon-Version wird deshalb ein eigener Arbeitsordner und Build verwendet.
 
 set -euo pipefail
 
 VEYON_TAG="${1:-v4.11.3}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="$ROOT/build-linux"
-DIST="$ROOT/dist/linux"
+WORK="$ROOT/build-linux/$VEYON_TAG"
+DIST="$ROOT/dist/$VEYON_TAG/linux"
 
 mkdir -p "$WORK" "$DIST"
 

@@ -18,14 +18,18 @@
 #                    qt6-base-dev qt6-base-dev-tools libqca-qt6-dev
 #
 # Aufruf:  scripts/build-windows-mingw.sh [VEYON_TAG]      (Standard: v4.11.3)
-# Ergebnis: dist/windows-x64/inputlock.dll
+# Ergebnis: dist/<VEYON_TAG>/windows-x64/inputlock.dll
+#
+# Ab Veyon 4.11.5 lädt Veyon nur Plugins, die für genau dieselbe Version (major.minor.patch) gebaut
+# wurden (exportierte Funktion veyonPluginBuildVersion()). Für jede Veyon-Version gibt es daher einen
+# eigenen Arbeitsordner und Build.
 
 set -euo pipefail
 
 VEYON_TAG="${1:-v4.11.3}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORK="$ROOT/build-windows"
-DIST="$ROOT/dist/windows-x64"
+WORK="$ROOT/build-windows/$VEYON_TAG"
+DIST="$ROOT/dist/$VEYON_TAG/windows-x64"
 SRC="$ROOT/src/inputlock"
 
 CXX=x86_64-w64-mingw32-g++-posix
@@ -50,6 +54,7 @@ cat > "$WORK/gen/veyonconfig.h" <<EOF
 #define VEYON_VERSION "${VERSION}"
 #define VEYON_VERSION_MAJOR ${VERSION%%.*}
 #define VEYON_VERSION_MINOR $(echo "$VERSION" | cut -d. -f2)
+#define VEYON_VERSION_PATCH $(echo "$VERSION" | cut -d. -f3)
 #define VEYON_PLUGIN_DIR "plugins"
 #define VEYON_TRANSLATIONS_DIR "translations"
 #define VEYON_EXECUTABLE_SUFFIX ".exe"
@@ -57,6 +62,14 @@ cat > "$WORK/gen/veyonconfig.h" <<EOF
 #define CMAKE_BINARY_DIR ""
 #define CMAKE_INSTALL_PREFIX ""
 EOF
+
+# 2b) Build-Version des Plugins (wie build_veyon_plugin() ab Veyon 4.11.5)
+BUILDVERSION_SRC=""
+if [ -f "$WORK/veyon/cmake/modules/VeyonPluginBuildVersion.cpp.in" ]; then
+	BUILDVERSION_SRC="$WORK/gen/inputlock-build-version.cpp"
+	sed "s/@VEYON_PLUGIN_BUILD_VERSION@/${VERSION}/" \
+		"$WORK/veyon/cmake/modules/VeyonPluginBuildVersion.cpp.in" > "$BUILDVERSION_SRC"
+fi
 
 # 3) moc / rcc
 MOCINC="-I$VEYONINC -I$QTINC -I$QTINC/QtCore"
@@ -79,7 +92,8 @@ CXXFLAGS=(
 )
 rm -f "$WORK/obj/"*.o
 for f in "$SRC/InputLockFeaturePlugin.cpp" "$SRC/InputLockWidget.cpp" "$SRC/KeepAnEyeOnItLicense.cpp" \
-         "$WORK/gen/moc_InputLockFeaturePlugin.cpp" "$WORK/gen/moc_InputLockWidget.cpp" "$WORK/gen/qrc_inputlock.cpp"; do
+         "$WORK/gen/moc_InputLockFeaturePlugin.cpp" "$WORK/gen/moc_InputLockWidget.cpp" "$WORK/gen/qrc_inputlock.cpp" \
+         $BUILDVERSION_SRC; do
 	"$CXX" "${CXXFLAGS[@]}" -c "$f" -o "$WORK/obj/$(basename "${f%.cpp}").o"
 done
 
