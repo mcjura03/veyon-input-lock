@@ -4,7 +4,11 @@ Es gibt keinen Installer. Das Plugin ist eine einzelne Datei, die du von Hand in
 
 **Wichtig:**
 * Installiere das Plugin auf **dem Lehrerrechner (Veyon Master) und auf allen Schülerrechnern (Veyon Service)**.
-* Verwende nur die Datei, die zu deiner Plattform und Veyon-Version passt (siehe [README](../README.md#kompatibilität)).
+* Verwende nur das Paket, das zu deiner Plattform und **genau** deiner Veyon-Version passt, z. B.
+  `inputlock-1.2.0-veyon-4.11.6-windows-x64.zip` für Veyon 4.11.6 (siehe [README](../README.md#kompatibilität)).
+  Die installierte Version zeigt `veyon-cli --version` bzw. `"C:\Program Files\Veyon\veyon-wcli.exe" --version`.
+  Ab Veyon 4.11.5 lädt Veyon kein Plugin, das für eine andere Version gebaut wurde.
+* Jedes Paket enthält eine kurze Anleitung (`INSTALLATION.txt`). Diese Seite beschreibt die Installation ausführlicher.
 * Für die Installation brauchst du Administrator- bzw. root-Rechte.
 
 ---
@@ -59,14 +63,14 @@ copy /Y "%~dp0inputlock.dll" "%VEYON%\plugins\" || exit /b 2
 ### Nach einem Veyon-Update
 
 Der Veyon-Installer leert beim Update den Ordner `plugins`.
-**Nach jedem Veyon-Update musst du `inputlock.dll` erneut kopieren.**
-Bei einem Update auf eine neue Hauptversion kann auch ein neuer Build des Plugins nötig sein.
+**Nach jedem Veyon-Update musst du das Paket für die neue Veyon-Version installieren**, auch bei Patch-Versionen
+(z. B. 4.11.5 → 4.11.6).
 
 ---
 
 ## 3. Linux (x86_64)
 
-Die mitgelieferte `inputlock.so` wurde für **Ubuntu 24.04 und Veyon 4.11.3 mit Qt 6** gebaut.
+Die mitgelieferte `inputlock.so` wurde für **Ubuntu 24.04 mit Qt 6** und die im Paketnamen genannte Veyon-Version gebaut.
 Für andere Distributionen baust du das Plugin am besten selbst, siehe [BUILD.md](BUILD.md).
 
 1. Plugin-Ordner der Installation herausfinden:
@@ -112,7 +116,7 @@ Die Lizenzdatei kann auch von Hand oder per Softwareverteilung nach `%ProgramDat
 |---|---|
 | Button fehlt in Veyon Master | Plugin auch auf dem Lehrerrechner installiert? Veyon Master neu gestartet? Im Veyon Configurator unter **Master → Funktionen** prüfen, ob die Funktion deaktiviert ist. |
 | Button da, Sperre wirkt nicht | Plugin auf dem Schülerrechner installiert und Veyon-Dienst neu gestartet? Zugriffskontrollregeln prüfen. |
-| `InputLock` fehlt in `feature list` | Falsche Datei für Plattform oder Version, oder falscher Ordner. Im Veyon-Log (Configurator → Protokollierung) nach „inputlock“ suchen. |
+| `InputLock` fehlt in `feature list` | Falsches Paket für Plattform oder Veyon-Version, oder falscher Ordner. Ab Veyon 4.11.5 steht im Veyon-Log (Configurator → Protokollierung) dann „built for … but Veyon … requires plugins built for the same version“. |
 | Rechner bleibt gesperrt | Mit „Eingaben freigeben“ entsperren. Wenn das nicht geht: Veyon-Dienst neu starten oder Rechner neu starten. Beim Dienststart werden die Eingabegeräte immer freigegeben. |
 
 ## 6. Deinstallation

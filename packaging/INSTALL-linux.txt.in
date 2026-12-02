@@ -1,0 +1,61 @@
+InputLock @ADDON_VERSION@ - "Eingaben sperren" für Veyon @VEYON_VERSION@ (Linux x86_64)
+================================================================================
+
+Dieses Paket passt NUR zu Veyon @VEYON_VERSION@. Veyon lädt ab 4.11.5 keine Plugins,
+die für eine andere Veyon-Version gebaut wurden.
+Gebaut für Ubuntu 24.04 (Qt 6). Für andere Distributionen siehe docs/BUILD.md im Repository.
+Installierte Version anzeigen:   veyon-cli --version
+
+Inhalt
+  inputlock.so              das Plugin
+  INSTALLATION.txt          diese Anleitung
+  LICENSE                   Lizenz der Software (GNU GPL v2 oder später)
+  DISCLAIMER.md             Haftungsausschluss (inoffizielles Add-on)
+  THIRD-PARTY-NOTICES.md    Hinweise zu Drittkomponenten
+
+
+Installation per Kopieren
+-------------------------
+Auf dem Lehrer-PC (Veyon Master) UND auf allen Schüler-PCs (Veyon Service).
+In diesem Ordner:
+
+  sudo install -m 0644 -o root -g root inputlock.so /usr/lib/x86_64-linux-gnu/veyon/
+  sudo systemctl restart veyon
+
+Danach Veyon Master neu starten, falls er geöffnet ist.
+Anderer Plugin-Ordner? Er ist der Ordner, in dem screenlock.so liegt:
+
+  dirname "$(find /usr/lib* -name screenlock.so -path '*veyon*' 2>/dev/null | head -1)"
+
+Die Datei darf nur für root beschreibbar sein (0644, Besitzer root).
+
+
+Prüfen
+------
+  veyon-cli feature list | grep InputLock
+
+
+Lizenzdatei (nur Lehrer-PC, optional)
+-------------------------------------
+Ohne Lizenzdatei lassen sich 5 Geräte gleichzeitig sperren. Eine Lizenzdatei (*.lic)
+wird ebenfalls einfach kopiert:
+
+  sudo install -D -m 0644 R204-LEHRER.lic /etc/veyon/lizenzen/R204-LEHRER.lic
+
+Veyon Master liest den Ordner einmal pro Minute neu ein.
+Status:  veyon-cli inputlock license
+
+
+Nach einem Veyon-Update
+-----------------------
+Nach dem Update auf eine neue Veyon-Version das InputLock-Paket für die NEUE Version
+auf dieselbe Weise installieren.
+
+
+Deinstallation
+--------------
+  sudo rm /usr/lib/x86_64-linux-gnu/veyon/inputlock.so && sudo systemctl restart veyon
+
+
+Ausführliche Anleitung, Prüfsummen und Fehlersuche:
+https://github.com/mcjura03/veyon-input-lock  (docs/INSTALLATION.md, SHA256SUMS.txt im Release)

@@ -1,0 +1,63 @@
+InputLock @ADDON_VERSION@ - "Eingaben sperren" für Veyon @VEYON_VERSION@ (Windows 10/11, 64 Bit)
+=====================================================================================
+
+Dieses Paket passt NUR zu Veyon @VEYON_VERSION@. Veyon lädt ab 4.11.5 keine Plugins,
+die für eine andere Veyon-Version gebaut wurden.
+Installierte Version anzeigen:   "C:\Program Files\Veyon\veyon-wcli.exe" --version
+
+Inhalt
+  inputlock.dll             das Plugin
+  INSTALLATION.txt          diese Anleitung
+  LICENSE.txt               Lizenz der Software (GNU GPL v2 oder später)
+  DISCLAIMER.md             Haftungsausschluss (inoffizielles Add-on)
+  THIRD-PARTY-NOTICES.md    Hinweise zu Drittkomponenten
+
+
+Installation per Kopieren
+-------------------------
+Auf dem Lehrer-PC (Veyon Master) UND auf allen Schüler-PCs (Veyon Service).
+Eingabeaufforderung "Als Administrator ausführen", in diesen Ordner wechseln, dann:
+
+  "C:\Program Files\Veyon\veyon-wcli.exe" service stop
+  copy /Y inputlock.dll "C:\Program Files\Veyon\plugins\"
+  "C:\Program Files\Veyon\veyon-wcli.exe" service start
+
+Danach Veyon Master neu starten, falls er geöffnet ist.
+Anderer Installationsordner: Zielordner ist der Ordner, in dem screenlock.dll liegt.
+
+Ohne Kommandozeile: Dienst "Veyon Service" in services.msc beenden,
+inputlock.dll per Explorer nach C:\Program Files\Veyon\plugins\ kopieren, Dienst starten.
+
+
+Prüfen
+-------
+  "C:\Program Files\Veyon\veyon-wcli.exe" feature list
+
+Die Liste muss "InputLock" enthalten. In Veyon Master erscheint der Button "Eingaben sperren".
+
+
+Lizenzdatei (nur Lehrer-PC, optional)
+-------------------------------------
+Ohne Lizenzdatei lassen sich 5 Geräte gleichzeitig sperren. Eine Lizenzdatei (*.lic)
+wird ebenfalls einfach kopiert:
+
+  mkdir "%ProgramData%\Veyon\Lizenzen"
+  copy /Y R204-LEHRER.lic "%ProgramData%\Veyon\Lizenzen\"
+
+Veyon Master liest den Ordner einmal pro Minute neu ein.
+Status:  "C:\Program Files\Veyon\veyon-wcli.exe" inputlock license
+
+
+Nach einem Veyon-Update
+-----------------------
+Der Veyon-Installer leert beim Update den Ordner "plugins". Danach das InputLock-Paket
+für die NEUE Veyon-Version auf dieselbe Weise installieren.
+
+
+Deinstallation
+--------------
+Dienst stoppen, C:\Program Files\Veyon\plugins\inputlock.dll löschen, Dienst starten.
+
+
+Ausführliche Anleitung, Prüfsummen und Fehlersuche:
+https://github.com/mcjura03/veyon-input-lock  (docs/INSTALLATION.md, SHA256SUMS.txt im Release)
