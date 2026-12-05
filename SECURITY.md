@@ -18,7 +18,7 @@ Hilfreich sind:
 * mögliche Auswirkungen.
 
 Ich melde mich nach Möglichkeit innerhalb von 14 Tagen.
-Dies ist ein privates Freizeitprojekt, daher kann ich keine festen Reaktionszeiten zusagen.
+Feste Reaktionszeiten gibt es nur, soweit ein Lizenzvertrag sie vorsieht.
 
 Betrifft die Lücke **Veyon selbst** (z. B. Authentifizierung oder den Interception-Treiber), melde sie bitte direkt an das Veyon-Projekt: <https://github.com/veyon/veyon/security>.
 
